@@ -134,35 +134,37 @@ export class LevelMapScene extends Phaser.Scene {
     const highestLevel = state.highestLevel;
 
     const nodes = [
-      { id: 1, x: 150, y: 750 },
-      { id: 2, x: 320, y: 700 },
-      { id: 3, x: 490, y: 600 },
-      { id: 4, x: 490, y: 450 },
-      { id: 5, x: 320, y: 400 },
-      { id: 6, x: 150, y: 350 },
-      { id: 7, x: 150, y: 200 },
-      { id: 8, x: 320, y: 150 },
-      { id: 9, x: 490, y: 200 },
-      { id: 10, x: 490, y: 350 },
+      { id: 1, x: 450, y: 920 },
+      { id: 2, x: 310, y: 880 },
+      { id: 3, x: 180, y: 840 },
+      { id: 4, x: 260, y: 780 },
+      { id: 5, x: 380, y: 740 },
+      { id: 6, x: 500, y: 700 },
+      { id: 7, x: 440, y: 640 },
+      { id: 8, x: 320, y: 600 },
+      { id: 9, x: 200, y: 550 },
+      { id: 10, x: 320, y: 420 },
     ];
 
-    // Draw glowing path between nodes
+    // Draw glowing progress path between unlocked nodes
     const graphics = this.add.graphics();
-    graphics.lineStyle(12, 0xffffff, 0.4); // Outer glow
-    graphics.beginPath();
-    graphics.moveTo(nodes[0].x, nodes[0].y);
-    for (let i = 1; i < nodes.length; i++) {
-      graphics.lineTo(nodes[i].x, nodes[i].y);
-    }
-    graphics.strokePath();
+    if (highestLevel > 1) {
+      graphics.lineStyle(12, 0xffffff, 0.4); // Outer glow
+      graphics.beginPath();
+      graphics.moveTo(nodes[0].x, nodes[0].y);
+      for (let i = 1; i < Math.min(highestLevel, nodes.length); i++) {
+        graphics.lineTo(nodes[i].x, nodes[i].y);
+      }
+      graphics.strokePath();
 
-    graphics.lineStyle(6, 0xffa8e6, 0.9); // Inner vibrant line
-    graphics.beginPath();
-    graphics.moveTo(nodes[0].x, nodes[0].y);
-    for (let i = 1; i < nodes.length; i++) {
-      graphics.lineTo(nodes[i].x, nodes[i].y);
+      graphics.lineStyle(6, 0xffa8e6, 0.9); // Inner vibrant line
+      graphics.beginPath();
+      graphics.moveTo(nodes[0].x, nodes[0].y);
+      for (let i = 1; i < Math.min(highestLevel, nodes.length); i++) {
+        graphics.lineTo(nodes[i].x, nodes[i].y);
+      }
+      graphics.strokePath();
     }
-    graphics.strokePath();
 
     // Render nodes
     nodes.forEach(node => {
