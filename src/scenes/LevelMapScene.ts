@@ -7,6 +7,10 @@ export class LevelMapScene extends Phaser.Scene {
     super('LevelMapScene');
   }
 
+  preload() {
+    this.load.image('map_bg', '/assets/map_bg.png');
+  }
+
   create() {
     // Generate textures for kids theme
     if (!this.textures.exists('particle')) {
@@ -88,9 +92,8 @@ export class LevelMapScene extends Phaser.Scene {
     if (!this.textures.exists('currentNode')) createNodeTexture('currentNode', 0xe74c3c);
 
     // Background
-    const bg = this.add.image(320, 480, 'bg');
+    const bg = this.add.image(320, 480, 'map_bg');
     bg.setDisplaySize(640, 960);
-    bg.setTint(0xcccccc); 
 
     // Animated Clouds
     for (let i = 0; i < 5; i++) {
