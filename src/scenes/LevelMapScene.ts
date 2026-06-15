@@ -77,19 +77,23 @@ export class LevelMapScene extends Phaser.Scene {
       g.generateTexture('mascot', 80, 80);
     }
 
-    const createNodeTexture = (key: string, color: number) => {
+    if (!this.textures.exists('lockIcon')) {
       const g = this.make.graphics({ x: 0, y: 0 });
-      g.fillStyle(0x000000, 0.4);
-      g.fillCircle(42, 44, 34);
-      g.fillStyle(color, 1);
-      g.fillCircle(40, 40, 34);
-      g.fillStyle(0xffffff, 0.5);
-      g.fillCircle(30, 30, 12);
-      g.generateTexture(key, 80, 80);
-    };
-    if (!this.textures.exists('unlockedNode')) createNodeTexture('unlockedNode', 0x3498db);
-    if (!this.textures.exists('lockedNode')) createNodeTexture('lockedNode', 0x95a5a6);
-    if (!this.textures.exists('currentNode')) createNodeTexture('currentNode', 0xe74c3c);
+      // Lock shackle (loop)
+      g.lineStyle(3, 0xffffff, 1);
+      g.beginPath();
+      g.arc(20, 15, 6, Math.PI, 0, false);
+      g.strokePath();
+      // Lock body
+      g.fillStyle(0xd5dbdb, 1);
+      g.fillRoundedRect(11, 15, 18, 14, 3);
+      // Keyhole
+      g.fillStyle(0x000000, 1);
+      g.fillCircle(20, 20, 2);
+      g.fillRect(19, 20, 2, 5);
+      
+      g.generateTexture('lockIcon', 40, 40);
+    }
 
     // Background
     const bg = this.add.image(320, 480, 'map_bg');
@@ -146,45 +150,47 @@ export class LevelMapScene extends Phaser.Scene {
       { id: 10, x: 530, y: 430 },
     ];
 
-    // Draw glowing progress path between unlocked nodes
-    const graphics = this.add.graphics();
-    if (highestLevel > 1) {
-      graphics.lineStyle(12, 0xffffff, 0.4); // Outer glow
-      graphics.beginPath();
-      graphics.moveTo(nodes[0].x, nodes[0].y);
-      for (let i = 1; i < Math.min(highestLevel, nodes.length); i++) {
-        graphics.lineTo(nodes[i].x, nodes[i].y);
-      }
-      graphics.strokePath();
-
-      graphics.lineStyle(6, 0xffa8e6, 0.9); // Inner vibrant line
-      graphics.beginPath();
-      graphics.moveTo(nodes[0].x, nodes[0].y);
-      for (let i = 1; i < Math.min(highestLevel, nodes.length); i++) {
-        graphics.lineTo(nodes[i].x, nodes[i].y);
-      }
-      graphics.strokePath();
-    }
-
-    // Render nodes
+    // Render nodes directly on the road stepping stones
     nodes.forEach(node => {
       const isUnlocked = node.id <= highestLevel;
       const isCurrent = node.id === highestLevel;
-      const key = isCurrent ? 'currentNode' : (isUnlocked ? 'unlockedNode' : 'lockedNode');
       
       const container = this.add.container(node.x, node.y);
-      const nodeBg = this.add.image(0, 0, key);
-      const txt = this.add.text(0, 0, node.id.toString(), { 
-        fontSize: '32px', 
-        color: '#ffffff', 
-        fontStyle: 'bold',
-        stroke: '#000000',
-        strokeThickness: 5,
-        shadow: { color: '#000', fill: true, offsetX: 2, offsetY: 2, blur: 4 }
-      }).setOrigin(0.5);
-      
-      container.add([nodeBg, txt]);
       container.setSize(80, 80);
+
+      if (isCurrent) {
+        // Glowing pulsing ring behind the level number to highlight the active level
+        const glow = this.add.graphics();
+        glow.lineStyle(5, 0xffffff, 0.8);
+        glow.strokeCircle(0, 0, 24);
+        container.add(glow);
+        
+        this.tweens.add({
+          targets: glow,
+          scale: 1.5,
+          alpha: 0,
+          duration: 1200,
+          repeat: -1,
+          ease: 'Sine.easeOut'
+        });
+      }
+
+      if (isUnlocked) {
+        // Draw bright level number text
+        const txt = this.add.text(0, 0, node.id.toString(), { 
+          fontSize: '36px', 
+          color: '#ffffff', 
+          fontStyle: 'bold',
+          stroke: '#e91e63', // Beautiful pink stroke matching JELLY CRUSH
+          strokeThickness: 6,
+          shadow: { color: '#000000', fill: true, offsetX: 2, offsetY: 2, blur: 4 }
+        }).setOrigin(0.5);
+        container.add(txt);
+      } else {
+        // Draw locked level icon
+        const lockImg = this.add.image(0, 0, 'lockIcon').setAlpha(0.75);
+        container.add(lockImg);
+      }
 
       // Idle jelly wobble for all nodes
       this.tweens.add({
