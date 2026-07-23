@@ -138,14 +138,14 @@ export class LevelMapScene extends Phaser.Scene {
     const highestLevel = state.highestLevel;
 
     const nodes = [
-      { id: 1, x: 320, y: 930 },
-      { id: 2, x: 200, y: 850 },
-      { id: 3, x: 170, y: 740 },
-      { id: 4, x: 330, y: 680 },
-      { id: 5, x: 480, y: 640 },
-      { id: 6, x: 430, y: 530 },
-      { id: 7, x: 240, y: 460 },
-      { id: 8, x: 360, y: 350 },
+      { id: 1, x: 320, y: 940 },
+      { id: 2, x: 440, y: 880 },
+      { id: 3, x: 230, y: 800 },
+      { id: 4, x: 360, y: 730 },
+      { id: 5, x: 520, y: 660 },
+      { id: 6, x: 400, y: 570 },
+      { id: 7, x: 220, y: 490 },
+      { id: 8, x: 340, y: 350 },
     ];
 
     // Render nodes directly on the road stepping stones
