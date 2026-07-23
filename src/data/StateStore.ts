@@ -102,7 +102,7 @@ class StateStore {
 
     if (won) {
       this.state.status = 'won';
-      if (this.state.currentLevel === this.state.highestLevel && this.state.highestLevel < 10) {
+      if (this.state.currentLevel === this.state.highestLevel && this.state.highestLevel < 8) {
         this.state.highestLevel++;
         localStorage.setItem('highestLevel', this.state.highestLevel.toString());
       }
