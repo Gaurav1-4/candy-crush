@@ -95,6 +95,31 @@ export class LevelMapScene extends Phaser.Scene {
       g.generateTexture('lockIcon', 40, 40);
     }
 
+    const createNodeTexture = (key: string, color: number, glossColor: number) => {
+      const g = this.make.graphics({ x: 0, y: 0 });
+      // Drop Shadow
+      g.fillStyle(0x000000, 0.35);
+      g.fillCircle(28, 30, 22);
+      
+      // Main Body
+      g.fillStyle(color, 1);
+      g.fillCircle(26, 26, 22);
+      
+      // Outer border/highlight
+      g.lineStyle(2, 0xffffff, 0.5);
+      g.strokeCircle(26, 26, 22);
+      
+      // Top Gloss
+      g.fillStyle(glossColor, 0.4);
+      g.fillEllipse(26, 12, 14, 7);
+      
+      g.generateTexture(key, 52, 52);
+    };
+    
+    if (!this.textures.exists('unlockedNode')) createNodeTexture('unlockedNode', 0x3498db, 0xffffff); // Blue candy
+    if (!this.textures.exists('currentNode')) createNodeTexture('currentNode', 0xe74c3c, 0xffffff); // Red candy
+    if (!this.textures.exists('lockedNode')) createNodeTexture('lockedNode', 0x7f8c8d, 0xffffff); // Grey candy
+
     // Background
     const bg = this.add.image(320, 480, 'map_bg');
     bg.setDisplaySize(640, 960);
@@ -139,12 +164,12 @@ export class LevelMapScene extends Phaser.Scene {
 
     const nodes = [
       { id: 1, x: 320, y: 940 },
-      { id: 2, x: 440, y: 880 },
-      { id: 3, x: 230, y: 800 },
-      { id: 4, x: 360, y: 730 },
-      { id: 5, x: 520, y: 660 },
-      { id: 6, x: 400, y: 570 },
-      { id: 7, x: 220, y: 490 },
+      { id: 2, x: 370, y: 860 },
+      { id: 3, x: 300, y: 780 },
+      { id: 4, x: 360, y: 710 },
+      { id: 5, x: 420, y: 640 },
+      { id: 6, x: 370, y: 570 },
+      { id: 7, x: 310, y: 490 },
       { id: 8, x: 340, y: 350 },
     ];
 
@@ -152,20 +177,21 @@ export class LevelMapScene extends Phaser.Scene {
     nodes.forEach(node => {
       const isUnlocked = node.id <= highestLevel;
       const isCurrent = node.id === highestLevel;
+      const key = isCurrent ? 'currentNode' : (isUnlocked ? 'unlockedNode' : 'lockedNode');
       
       const container = this.add.container(node.x, node.y);
       container.setSize(80, 80);
 
+      // Glowing pulsing ring behind the level number to highlight the active level
       if (isCurrent) {
-        // Glowing pulsing ring behind the level number to highlight the active level
         const glow = this.add.graphics();
         glow.lineStyle(5, 0xffffff, 0.8);
-        glow.strokeCircle(0, 0, 24);
+        glow.strokeCircle(0, 0, 32);
         container.add(glow);
         
         this.tweens.add({
           targets: glow,
-          scale: 1.5,
+          scale: 1.4,
           alpha: 0,
           duration: 1200,
           repeat: -1,
@@ -173,30 +199,25 @@ export class LevelMapScene extends Phaser.Scene {
         });
       }
 
-      if (isUnlocked) {
-        // Draw bright level number text
-        const txt = this.add.text(0, 0, node.id.toString(), { 
-          fontSize: '36px', 
-          color: '#ffffff', 
-          fontStyle: 'bold',
-          stroke: '#e91e63', // Beautiful pink stroke matching JELLY CRUSH
-          strokeThickness: 6,
-          shadow: { color: '#000000', fill: true, offsetX: 2, offsetY: 2, blur: 4 }
-        }).setOrigin(0.5);
-        container.add(txt);
-      } else {
-        // Draw muted level number text
-        const txt = this.add.text(0, -12, node.id.toString(), { 
-          fontSize: '30px', 
-          color: '#bdc3c7', 
-          fontStyle: 'bold',
-          stroke: '#34495e',
-          strokeThickness: 4,
-          shadow: { color: '#000000', fill: true, offsetX: 1, offsetY: 1, blur: 2 }
-        }).setOrigin(0.5);
-        // Draw locked level icon
-        const lockImg = this.add.image(0, 16, 'lockIcon').setAlpha(0.7).setScale(0.8);
-        container.add([txt, lockImg]);
+      // Base candy button background
+      const nodeBg = this.add.image(0, 0, key);
+      container.add(nodeBg);
+
+      // Level number text
+      const txt = this.add.text(0, 0, node.id.toString(), { 
+        fontSize: '28px', 
+        color: '#ffffff', 
+        fontStyle: 'bold',
+        stroke: isUnlocked ? '#e91e63' : '#4a4a4a', // Pink stroke for unlocked, grey for locked
+        strokeThickness: 5,
+        shadow: { color: '#000000', fill: true, offsetX: 1, offsetY: 1, blur: 3 }
+      }).setOrigin(0.5);
+      container.add(txt);
+
+      // Draw lock icon badge for locked levels
+      if (!isUnlocked) {
+        const lockImg = this.add.image(14, 14, 'lockIcon').setScale(0.55).setAlpha(0.9);
+        container.add(lockImg);
       }
 
       // Idle jelly wobble for all nodes
