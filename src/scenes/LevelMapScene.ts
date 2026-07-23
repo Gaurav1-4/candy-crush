@@ -185,9 +185,18 @@ export class LevelMapScene extends Phaser.Scene {
         }).setOrigin(0.5);
         container.add(txt);
       } else {
+        // Draw muted level number text
+        const txt = this.add.text(0, -12, node.id.toString(), { 
+          fontSize: '30px', 
+          color: '#bdc3c7', 
+          fontStyle: 'bold',
+          stroke: '#34495e',
+          strokeThickness: 4,
+          shadow: { color: '#000000', fill: true, offsetX: 1, offsetY: 1, blur: 2 }
+        }).setOrigin(0.5);
         // Draw locked level icon
-        const lockImg = this.add.image(0, 0, 'lockIcon').setAlpha(0.75);
-        container.add(lockImg);
+        const lockImg = this.add.image(0, 16, 'lockIcon').setAlpha(0.7).setScale(0.8);
+        container.add([txt, lockImg]);
       }
 
       // Idle jelly wobble for all nodes
